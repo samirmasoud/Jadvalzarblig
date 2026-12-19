@@ -1,0 +1,363 @@
+<!doctype html>  <html lang="fa" dir="rtl">  
+<head>  
+<meta charset="utf-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1">  
+<title>لیگ برتر ریاضی</title>  
+<style>  
+*{box-sizing:border-box}  
+body{  
+ margin:0;font-family:Tahoma,Arial,sans-serif;  
+ background:linear-gradient(135deg,#eaf5ff,#f4f0ff);  
+ color:#18243a;min-height:100vh;padding:14px  
+}  
+main{  
+ max-width:680px;margin:20px auto;background:#fff;  
+ border-radius:22px;padding:22px;  
+ box-shadow:0 12px 35px #243a5a18  
+}  
+h1{text-align:center;color:#2457a7;margin:5px 0 8px;font-size:26px}  
+.sub{text-align:center;color:#61718a;margin-bottom:22px}  
+.panel{background:#f5f8fc;border-radius:16px;padding:18px;margin:12px 0}  
+h2{font-size:19px;margin-top:5px}  
+input,select{  
+ font:inherit;padding:13px;border:2px solid #d5dfed;  
+ border-radius:12px;width:100%;margin:8px 0;  
+ outline:none;background:white;color:#18243a  
+}  
+input:focus,select:focus{border-color:#4784d7}  
+button{  
+ font:inherit;border:0;border-radius:12px;padding:13px 18px;  
+ background:#2864bd;color:#fff;cursor:pointer;font-weight:bold  
+}  
+button:disabled{opacity:.5;cursor:not-allowed}  
+.full{width:100%}  
+.hidden{display:none!important}  
+.note{font-size:13px;color:#68768b;line-height:1.9}  
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}  
+.mode{  
+ background:#edf3fb;color:#2457a7;border:2px solid transparent;  
+ padding:20px 10px;min-height:105px  
+}  
+.mode strong{display:block;font-size:19px;margin-bottom:8px}  
+.mode.active{border-color:#2864bd;background:#e2edff}  
+.question{  
+ text-align:center;font-size:42px;font-weight:bold;  
+ margin:22px 0;color:#163e83;direction:ltr  
+}  
+.stats{display:flex;gap:10px}  
+.stat{  
+ flex:1;background:#e8f1ff;border-radius:12px;  
+ padding:12px;text-align:center  
+}  
+.stat b{display:block;font-size:24px;margin-top:5px}  
+#feedback{text-align:center;min-height:28px;font-weight:bold}  
+.good{color:#16803c}  
+.bad{color:#b52c2c}  
+table{width:100%;border-collapse:collapse;margin-top:10px}  
+th,td{text-align:center;padding:11px;border-bottom:1px solid #e5eaf1}  
+th{background:#edf3fb}  
+.leader-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}  
+.leader-tabs button{background:#dfe7f2;color:#34465e}  
+.leader-tabs button.active{background:#2864bd;color:white}  
+#flash{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:9999}  
+#flash.green{animation:greenFlash 200ms linear}  
+#flash.red{animation:redFlash 200ms linear}  
+@keyframes greenFlash{  
+ 0%,40%,80%{background:rgba(0,220,50,.4);opacity:1}  
+ 20%,60%,100%{opacity:0}  
+}  
+@keyframes redFlash{  
+ 0%,40%,80%{background:rgba(255,0,0,.4);opacity:1}  
+ 20%,60%,100%{opacity:0}  
+}  
+@media(max-width:420px){  
+ main{padding:14px}  
+ .question{font-size:36px}  
+}  
+</style>  
+</head>  
+<body>  
+<div id="flash"></div>  <main>  
+<h1>🏆 لیگ برتر ریاضی</h1>  
+<p class="sub">بازی کن، تمرین کن و رکوردت را ثبت کن!</p>  <section class="panel" id="start">  
+<h2>🎮 انتخاب بازی</h2>  <div class="modes">  
+ <button class="mode active" id="multiplicationMode" type="button">  
+  <strong>✖️ جدول ضرب</strong>  
+  تمرین ضرب  
+ </button>  
+ <button class="mode" id="additionMode" type="button">  
+  <strong>➕ جمع</strong>  
+  جمع اعداد یک‌رقمی  
+ </button>  
+</div>  <h2 style="margin-top:22px">👤 انتخاب نام بازیکن</h2>  
+<select id="player">  
+ <option value="">انتخاب نام...</option>  
+</select>  <p class="note" id="gameDescription">  
+ در مدت ۶۰ ثانیه به سؤال‌های جدول ضرب پاسخ بده.  
+</p>  <button id="startBtn" class="full">شروع مسابقه 🚀</button>
+
+</section>  <section class="panel hidden" id="game">  
+<div class="stats">  
+ <div class="stat">زمان باقی‌مانده<b id="time">60</b></div>  
+ <div class="stat">پاسخ صحیح<b id="score">0</b></div>  
+</div>  <div class="question" id="question">۲ × ۳</div>  <form id="answerForm">  
+ <input id="answer" type="text" inputmode="numeric"  
+ autocomplete="off" placeholder="پاسخ را وارد کن" required>  
+ <button class="full" type="submit">ثبت پاسخ</button>  
+</form>  <p id="feedback"></p>  
+</section>  <section class="panel hidden" id="result">  
+<h2>🎉 پایان مسابقه!</h2>  
+<p>تعداد پاسخ‌های صحیح تو:  
+<strong id="finalScore">0</strong>  
+</p>  
+<p id="saveStatus">در حال ثبت رکورد...</p>  
+<button id="again" class="full">مسابقه دوباره</button>  
+</section>  <section class="panel">  
+<h2>🥇 پنج نفر برتر</h2>  
+<div class="leader-tabs">  
+ <button type="button" id="multiplyLeaders" class="active">جدول ضرب</button>  
+ <button type="button" id="additionLeaders">جمع</button>  
+</div>  <p class="note" id="leaderDescription">  
+ رتبه‌بندی جدول ضرب بر اساس بیشترین پاسخ صحیح در یک دقیقه.  
+</p>  <table>  
+<thead>  
+<tr><th>رتبه</th><th>نام</th><th>امتیاز</th></tr>  
+</thead>  
+<tbody id="leaders">  
+<tr><td colspan="3">در حال دریافت رتبه‌بندی...</td></tr>  
+</tbody>  
+</table>  <button id="refresh" class="full"  
+style="margin-top:12px;background:#52677f">
+به‌روزرسانی رتبه‌بندی
+</button>
+
+</section>  
+</main>  <script>  
+const $=id=>document.getElementById(id);  
+  
+let player="";  
+let score=0;  
+let seconds=60;  
+let timer=null;  
+let a=0,b=0;  
+let playing=false;  
+let gameType="multiplication";  
+let leaderType="multiplication";  
+  
+function digitsToEnglish(s){  
+ return s.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d))  
+ .replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));  
+}  
+  
+const students=[  
+ "سارینا","آیسن","ساغر","دنیا","سینا",  
+ "امیر رضا","بنیامین","علیرضا","آرام",  
+ "مهیار","نازنین زهرا","سید محمدحسن"  
+];  
+  
+function makePlayerList(){  
+ const select=$("player");  
+ select.innerHTML='<option value="">انتخاب نام...</option>';  
+  
+ const anonymous=document.createElement("option");  
+ anonymous.value="ناشناس";  
+ anonymous.textContent="ناشناس";  
+ select.appendChild(anonymous);  
+  
+ const shuffled=[...students].sort(()=>Math.random()-0.5);  
+  
+ shuffled.forEach(name=>{  
+  const option=document.createElement("option");  
+  option.value=name;  
+  option.textContent=name;  
+  select.appendChild(option);  
+ });  
+}  
+  
+function selectGame(type){  
+ gameType=type;  
+  
+ $("multiplicationMode").classList.toggle("active",type==="multiplication");  
+ $("additionMode").classList.toggle("active",type==="addition");  
+  
+ $("gameDescription").textContent=  
+ type==="addition"  
+ ? "در مدت ۶۰ ثانیه حاصل جمع دو عدد یک‌رقمی را پیدا کن. حاصل می‌تواند تا ۱۸ باشد."  
+ : "در مدت ۶۰ ثانیه به سؤال‌های جدول ضرب پاسخ بده.";  
+}  
+  
+$("multiplicationMode").onclick=()=>selectGame("multiplication");  
+$("additionMode").onclick=()=>selectGame("addition");  
+  
+function newQuestion(){  
+ if(gameType==="addition"){  
+  a=Math.floor(Math.random()*10);  
+  b=Math.floor(Math.random()*10);  
+  $("question").textContent=`${a} + ${b} = ؟`;  
+ }else{  
+  a=2+Math.floor(Math.random()*9);  
+  b=2+Math.floor(Math.random()*9);  
+  $("question").textContent=`${a} × ${b} = ؟`;  
+ }  
+  
+ $("answer").value="";  
+ $("answer").focus();  
+}  
+  
+function flash(color){  
+ const f=$("flash");  
+ f.className="";  
+ void f.offsetWidth;  
+ f.className=color;  
+}  
+  
+function start(){  
+ player=$("player").value.trim();  
+  
+ if(!player){  
+  alert("لطفاً نام بازیکن را انتخاب کن.");  
+  $("player").focus();  
+  return;  
+ }  
+  
+ score=0;  
+ seconds=60;  
+ playing=true;  
+  
+ $("score").textContent=score;  
+ $("time").textContent=seconds;  
+ $("feedback").textContent="";  
+  
+ $("start").classList.add("hidden");  
+ $("result").classList.add("hidden");  
+ $("game").classList.remove("hidden");  
+  
+ newQuestion();  
+  
+ clearInterval(timer);  
+ timer=setInterval(()=>{  
+  seconds--;  
+  $("time").textContent=seconds;  
+  if(seconds<=0)finish();  
+ },1000);  
+}  
+  
+function finish(){  
+ if(!playing)return;  
+  
+ playing=false;  
+ clearInterval(timer);  
+  
+ $("game").classList.add("hidden");  
+ $("result").classList.remove("hidden");  
+ $("finalScore").textContent=score;  
+ $("saveStatus").textContent="در حال ثبت رکورد...";  
+  
+ fetch("api.php?action=submit",{  
+  method:"POST",  
+  headers:{"Content-Type":"application/json"},  
+  body:JSON.stringify({  
+   name:player,  
+   score:score,  
+   game_type:gameType  
+  })  
+ })  
+ .then(r=>r.json())  
+ .then(d=>{  
+  $("saveStatus").textContent=d.ok  
+   ?"رکورد ثبت شد."  
+   :"ثبت رکورد انجام نشد: "+(d.error||"خطای نامشخص");  
+  
+  loadLeaders();  
+ })  
+ .catch(()=>{  
+  $("saveStatus").textContent="ارتباط با سرور برقرار نشد؛ رکورد ذخیره نشد.";  
+ });  
+}  
+  
+$("startBtn").addEventListener("click",start);  
+  
+$("again").addEventListener("click",()=>{  
+ $("result").classList.add("hidden");  
+ $("start").classList.remove("hidden");  
+ $("player").value=player;  
+ $("player").focus();  
+});  
+  
+$("answerForm").addEventListener("submit",e=>{  
+ e.preventDefault();  
+ if(!playing)return;  
+  
+ const val=digitsToEnglish($("answer").value.trim());  
+ const correct=gameType==="addition"?a+b:a*b;  
+  
+ if(val!=="" && Number(val)===correct){  
+  score++;  
+  $("score").textContent=score;  
+  $("feedback").textContent="آفرین! پاسخ درست بود.";  
+  $("feedback").className="good";  
+  flash("green");  
+ }else{  
+  $("feedback").textContent="پاسخ درست نبود؛ سؤال بعدی.";  
+  $("feedback").className="bad";  
+  flash("red");  
+ }  
+  
+ newQuestion();  
+});  
+  
+function selectLeader(type){  
+ leaderType=type;  
+  
+ $("multiplyLeaders").classList.toggle("active",type==="multiplication");  
+ $("additionLeaders").classList.toggle("active",type==="addition");  
+  
+ $("leaderDescription").textContent=  
+ type==="addition"  
+ ?"رتبه‌بندی بازی جمع بر اساس بیشترین پاسخ صحیح در یک دقیقه."  
+ :"رتبه‌بندی جدول ضرب بر اساس بیشترین پاسخ صحیح در یک دقیقه.";  
+  
+ loadLeaders();  
+}  
+  
+$("multiplyLeaders").onclick=()=>selectLeader("multiplication");  
+$("additionLeaders").onclick=()=>selectLeader("addition");  
+  
+async function loadLeaders(){  
+ const body=$("leaders");  
+ body.innerHTML='<tr><td colspan="3">در حال دریافت رتبه‌بندی...</td></tr>';  
+  
+ try{  
+  const r=await fetch("api.php?action=leaders&game_type="+leaderType);  
+  const d=await r.json();  
+  
+  body.innerHTML="";  
+  
+  if(!d.ok || !d.rows || !d.rows.length){  
+   body.innerHTML='<tr><td colspan="3">هنوز رکوردی ثبت نشده است.</td></tr>';  
+   return;  
+  }  
+  
+  d.rows.forEach((x,i)=>{  
+   const tr=document.createElement("tr");  
+  
+   [i+1,x.name,x.score].forEach(v=>{  
+    const td=document.createElement("td");  
+    td.textContent=v;  
+    tr.appendChild(td);  
+   });  
+  
+   body.appendChild(tr);  
+  });  
+  
+ }catch(e){  
+  body.innerHTML='<tr><td colspan="3">دریافت رتبه‌بندی ممکن نیست.</td></tr>';  
+ }  
+}  
+  
+$("refresh").addEventListener("click",loadLeaders);  
+  
+makePlayerList();  
+loadLeaders();  
+</script>  </body>  
+</html> 
